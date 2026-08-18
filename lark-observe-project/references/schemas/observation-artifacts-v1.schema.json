@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.skills/lark-observe-project/observation-artifacts-v1.schema.json",
+  "title": "lark-observe-project machine artifacts v1",
+  "oneOf": [
+    {"$ref": "#/$defs/handoff"},
+    {"$ref": "#/$defs/projectShapeManifest"},
+    {"$ref": "#/$defs/sliceManifest"}
+  ],
+  "$defs": {
+    "nonEmpty": {"type": "string", "minLength": 1},
+    "locator": {
+      "type": "object",
+      "required": ["kind", "value"],
+      "properties": {
+        "kind": {"enum": ["file_symbol", "command_output", "url_section", "block_id", "artifact"]},
+        "value": {"$ref": "#/$defs/nonEmpty"},
+        "digest": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "scope": {
+      "type": "object",
+      "required": ["roots", "included", "excluded", "version"],
+      "properties": {
+        "roots": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/nonEmpty"}},
+        "included": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/nonEmpty"}},
+        "excluded": {"type": "array", "items": {"$ref": "#/$defs/nonEmpty"}},
+        "version": {"$ref": "#/$defs/nonEmpty"},
+        "validation_depth": {"enum": ["static", "test", "local_runtime", "external_integration", "production_evidence"]}
+      },
+      "additionalProperties": true
+    },
+    "shape": {
+      "type": "object",
+      "required": ["primary", "overlays", "rationale", "evidence"],
+      "properties": {
+        "primary": {"enum": ["web-fullstack", "cli-library", "unity-game", "embedded-device", "data-ml", "infrastructure"]},
+        "overlays": {"type": "array", "uniqueItems": true, "items": {"enum": ["web-fullstack", "cli-library", "unity-game", "embedded-device", "data-ml", "infrastructure", "multi-repo"]}},
+        "rationale": {"$ref": "#/$defs/nonEmpty"},
+        "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/locator"}}
+      },
+      "additionalProperties": true
+    },
+    "scores": {
+      "type": "object",
+      "required": ["user_value", "core_state_change", "cross_module_representativeness", "failure_recovery_risk", "external_integration_risk", "change_frequency", "evidence_reachability"],
+      "properties": {
+        "user_value": {"type": "integer", "minimum": 1, "maximum": 5},
+        "core_state_change": {"type": "integer", "minimum": 1, "maximum": 5},
+        "cross_module_representativeness": {"type": "integer", "minimum": 1, "maximum": 5},
+        "failure_recovery_risk": {"type": "integer", "minimum": 1, "maximum": 5},
+        "external_integration_risk": {"type": "integer", "minimum": 1, "maximum": 5},
+        "change_frequency": {"type": "integer", "minimum": 1, "maximum": 5},
+        "evidence_reachability": {"type": "integer", "minimum": 1, "maximum": 5}
+      },
+      "additionalProperties": false
+    },
+    "slice": {
+      "type": "object",
+      "required": ["slice_id", "name", "slice_type", "selection_status", "priority", "criteria_scores", "total_score", "rationale", "entry", "expected_endpoint", "key_states", "evidence_targets"],
+      "properties": {
+        "slice_id": {"$ref": "#/$defs/nonEmpty"},
+        "name": {"$ref": "#/$defs/nonEmpty"},
+        "slice_type": {"enum": ["primary_value", "failure_recovery", "external_integration", "stateful_lifecycle", "operator_workflow", "compatibility_upgrade"]},
+        "selection_status": {"enum": ["selected", "rejected", "deferred"]},
+        "priority": {"type": "integer", "minimum": 1},
+        "criteria_scores": {"$ref": "#/$defs/scores"},
+        "total_score": {"type": "integer", "minimum": 7, "maximum": 35},
+        "rationale": {"$ref": "#/$defs/nonEmpty"},
+        "rejection_reason": {"type": "string"},
+        "entry": {"$ref": "#/$defs/locator"},
+        "expected_endpoint": {"$ref": "#/$defs/nonEmpty"},
+        "key_states": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/nonEmpty"}},
+        "evidence_targets": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/locator"}}
+      },
+      "additionalProperties": true
+    },
+    "sliceSelection": {
+      "type": "object",
+      "required": ["candidates", "selected_ids", "selection_deviation_reason"],
+      "properties": {
+        "candidates": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/slice"}},
+        "selected_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/nonEmpty"}},
+        "selection_deviation_reason": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["evidence_id", "claim", "status", "locator"],
+      "properties": {
+        "evidence_id": {"$ref": "#/$defs/nonEmpty"},
+        "claim": {"$ref": "#/$defs/nonEmpty"},
+        "status": {"enum": ["verified", "implemented_not_runtime_verified", "documented_claim", "inferred", "unknown_or_blocked"]},
+        "locator": {"$ref": "#/$defs/locator"},
+        "validation_boundary": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "mapping": {
+      "type": "object",
+      "required": ["source_ref", "target_kind", "target_ref", "responsibility"],
+      "properties": {
+        "source_ref": {"$ref": "#/$defs/nonEmpty"},
+        "target_kind": {"enum": ["concept", "section", "visual", "appendix"]},
+        "target_ref": {"$ref": "#/$defs/nonEmpty"},
+        "responsibility": {"$ref": "#/$defs/nonEmpty"}
+      },
+      "additionalProperties": true
+    },
+    "validation": {
+      "type": "object",
+      "required": ["kind", "status", "evidence", "boundary"],
+      "properties": {
+        "kind": {"enum": ["schema", "static", "test", "local_runtime", "external_integration", "production"]},
+        "status": {"enum": ["passed", "failed", "not_run", "inconclusive"]},
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/locator"}},
+        "boundary": {"$ref": "#/$defs/nonEmpty"}
+      },
+      "additionalProperties": true
+    },
+    "writeOwner": {
+      "type": "object",
+      "required": ["skill", "target", "authorized"],
+      "properties": {
+        "skill": {"enum": ["none", "lark-observe-project", "lark-build-and-audit-learning-materials", "observe-project", "lark-expand-learning-materials"]},
+        "target": {"enum": ["none", "lark_document"]},
+        "authorized": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "action": {
+      "type": "object",
+      "required": ["action_id", "owner", "action", "depends_on"],
+      "properties": {
+        "action_id": {"$ref": "#/$defs/nonEmpty"},
+        "owner": {"enum": ["lark-observe-project", "lark-build-and-audit-learning-materials", "observe-project", "lark-expand-learning-materials", "user", "external"]},
+        "action": {"$ref": "#/$defs/nonEmpty"},
+        "depends_on": {"type": "array", "items": {"$ref": "#/$defs/nonEmpty"}}
+      },
+      "additionalProperties": true
+    },
+    "handoff": {
+      "type": "object",
+      "required": ["artifact_kind", "schema_version", "artifact_id", "task_id", "producer_skill", "producer_version", "created_at", "scope", "target_reader", "completed_stages", "project_shape", "selected_slices", "evidence_ledger", "concept_or_section_mapping", "artifact_references", "unknowns", "validation", "write_owner", "next_actions", "idempotency_key", "artifact_status", "resume"],
+      "properties": {
+        "artifact_kind": {"const": "handoff"},
+        "schema_version": {"type": "string", "pattern": "^observe\\.handoff/1\\.[0-9]+$"},
+        "artifact_id": {"$ref": "#/$defs/nonEmpty"},
+        "task_id": {"$ref": "#/$defs/nonEmpty"},
+        "producer_skill": {"enum": ["lark-observe-project", "observe-project"]},
+        "producer_version": {"$ref": "#/$defs/nonEmpty"},
+        "created_at": {"type": "string", "format": "date-time"},
+        "scope": {"$ref": "#/$defs/scope"},
+        "target_reader": {"$ref": "#/$defs/nonEmpty"},
+        "completed_stages": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["baseline", "shape_routing", "candidate_slices", "slice_tracing", "ownership_model", "validation", "report_draft"]}},
+        "project_shape": {"$ref": "#/$defs/shape"},
+        "selected_slices": {"$ref": "#/$defs/sliceSelection"},
+        "evidence_ledger": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence"}},
+        "concept_or_section_mapping": {"type": "array", "items": {"$ref": "#/$defs/mapping"}},
+        "artifact_references": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/locator"}},
+        "unknowns": {"type": "array", "items": {"$ref": "#/$defs/nonEmpty"}},
+        "validation": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/validation"}},
+        "write_owner": {"$ref": "#/$defs/writeOwner"},
+        "next_actions": {"type": "array", "items": {"$ref": "#/$defs/action"}},
+        "idempotency_key": {"$ref": "#/$defs/nonEmpty"},
+        "artifact_status": {"enum": ["partial", "complete", "blocked"]},
+        "resume": {
+          "type": "object",
+          "required": ["last_completed_stage", "next_stage"],
+          "properties": {
+            "last_completed_stage": {"$ref": "#/$defs/nonEmpty"},
+            "next_stage": {"$ref": "#/$defs/nonEmpty"}
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "projectShapeManifest": {
+      "type": "object",
+      "required": ["artifact_kind", "schema_version", "artifact_id", "task_id", "created_at", "project_shape"],
+      "properties": {
+        "artifact_kind": {"const": "project_shape_manifest"},
+        "schema_version": {"const": "observe.project-shape/1.0"},
+        "artifact_id": {"$ref": "#/$defs/nonEmpty"},
+        "task_id": {"$ref": "#/$defs/nonEmpty"},
+        "created_at": {"type": "string", "format": "date-time"},
+        "project_shape": {"$ref": "#/$defs/shape"}
+      },
+      "additionalProperties": true
+    },
+    "sliceManifest": {
+      "type": "object",
+      "required": ["artifact_kind", "schema_version", "artifact_id", "task_id", "created_at", "selected_slices"],
+      "properties": {
+        "artifact_kind": {"const": "slice_manifest"},
+        "schema_version": {"const": "observe.slice-manifest/1.0"},
+        "artifact_id": {"$ref": "#/$defs/nonEmpty"},
+        "task_id": {"$ref": "#/$defs/nonEmpty"},
+        "created_at": {"type": "string", "format": "date-time"},
+        "selected_slices": {"$ref": "#/$defs/sliceSelection"}
+      },
+      "additionalProperties": true
+    }
+  }
+}

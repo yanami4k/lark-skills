@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.skills/lark-build-and-audit-learning-materials/concept-inventory-v3.schema.json",
+  "title": "Bounded concept inventory v3",
+  "type": "object",
+  "required": ["schema_version", "artifact_id", "task_id", "created_at", "scope", "target_reader", "technical_version", "host_environment", "document_role", "role_reason", "role_evidence", "audit_profile", "applicable_hard_constraints", "concepts", "visuals"],
+  "properties": {
+    "schema_version": {"type": "string", "pattern": "^concept\\.inventory/3\\.[0-9]+$"},
+    "artifact_id": {"type": "string", "minLength": 1},
+    "task_id": {"type": "string", "minLength": 1},
+    "created_at": {"type": "string", "format": "date-time"},
+    "scope": {
+      "type": "object",
+      "required": ["topic", "included", "explicit_exclusions"],
+      "properties": {
+        "topic": {"type": "string", "minLength": 1},
+        "included": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "explicit_exclusions": {"type": "array", "items": {"type": "string", "minLength": 1}}
+      },
+      "additionalProperties": true
+    },
+    "target_reader": {"type": "string", "minLength": 1},
+    "technical_version": {"type": "string", "minLength": 1},
+    "host_environment": {"type": "string", "minLength": 1},
+    "document_role": {"enum": ["root", "index", "core"]},
+    "role_reason": {"type": "string", "minLength": 1},
+    "role_evidence": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "audit_profile": {"enum": ["navigation_root", "topic_index", "core_learning"]},
+    "applicable_hard_constraints": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "concepts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "aliases", "heading_pattern", "included", "scope_reason", "derived_from", "weight", "weight_reason", "cognitive_responsibility", "parent_concept", "merge_candidate", "main_model_or_slice_refs", "explanation_goal", "facets", "visual_required", "visual_reason", "visual_refs"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "aliases": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "heading_pattern": {"type": "string", "minLength": 1},
+          "included": {"type": "boolean"},
+          "scope_reason": {"type": "string", "minLength": 1},
+          "derived_from": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["source_id", "source", "version", "section", "verified_at", "evidence_status", "primary"],
+              "properties": {
+                "source_id": {"type": "string", "minLength": 1},
+                "source": {"type": "string", "minLength": 1},
+                "source_url": {"type": "string", "minLength": 1},
+                "stable_locator": {"type": "string", "minLength": 1},
+                "version": {"type": "string", "minLength": 1},
+                "section": {"type": "string", "minLength": 1},
+                "verified_at": {"type": "string", "format": "date-time"},
+                "evidence_status": {"enum": ["verified_primary", "verified_secondary", "project_evidence", "inferred", "needs_verification", "conflicting"]},
+                "primary": {"type": "boolean"}
+              },
+              "anyOf": [
+                {"required": ["source_url"]},
+                {"required": ["stable_locator"]}
+              ],
+              "additionalProperties": true
+            }
+          },
+          "weight": {"type": "integer", "minimum": 1, "maximum": 5},
+          "weight_reason": {"type": "string", "minLength": 1},
+          "cognitive_responsibility": {"type": "string", "minLength": 1},
+          "parent_concept": {"type": ["string", "null"]},
+          "merge_candidate": {"type": "boolean"},
+          "main_model_or_slice_refs": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "explanation_goal": {"type": "string", "minLength": 1},
+          "facets": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["name", "evidence", "source_refs"],
+              "properties": {
+                "name": {"type": "string", "minLength": 1},
+                "evidence": {
+                  "type": "object",
+                  "required": ["kind", "value"],
+                  "properties": {
+                    "kind": {"enum": ["heading", "block_id", "stable_anchor"]},
+                    "value": {"type": "string", "minLength": 1}
+                  },
+                  "additionalProperties": false
+                },
+                "source_refs": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+              },
+              "additionalProperties": true
+            }
+          },
+          "visual_required": {"type": "boolean"},
+          "visual_reason": {"type": "string", "minLength": 1},
+          "visual_refs": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "target_min_chars": {"type": "integer", "minimum": 1},
+          "target_max_chars": {"type": "integer", "minimum": 1}
+        },
+        "additionalProperties": true
+      }
+    },
+    "visuals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["visual_id", "covered_concepts", "sharing_reason", "location", "walkthrough_locations"],
+        "properties": {
+          "visual_id": {"type": "string", "minLength": 1},
+          "covered_concepts": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+          "sharing_reason": {"type": "string", "minLength": 1},
+          "location": {"type": "string", "minLength": 1},
+          "walkthrough_locations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["concept", "locator"],
+              "properties": {
+                "concept": {"type": "string", "minLength": 1},
+                "locator": {"type": "string", "minLength": 1}
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}
+

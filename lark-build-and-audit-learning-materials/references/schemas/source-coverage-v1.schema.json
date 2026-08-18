@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.skills/lark-build-and-audit-learning-materials/source-coverage-v1.schema.json",
+  "title": "Official source coverage v1",
+  "type": "object",
+  "required": ["schema_version", "artifact_id", "task_id", "created_at", "scope_ref", "completeness_claim", "sources", "coverage"],
+  "properties": {
+    "schema_version": {"type": "string", "pattern": "^source\\.coverage/1\\.[0-9]+$"},
+    "artifact_id": {"type": "string", "minLength": 1},
+    "task_id": {"type": "string", "minLength": 1},
+    "created_at": {"type": "string", "format": "date-time"},
+    "scope_ref": {"type": "string", "minLength": 1},
+    "completeness_claim": {"type": "boolean"},
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["source_id", "source", "version", "verified_at", "official"],
+        "properties": {
+          "source_id": {"type": "string", "minLength": 1},
+          "source": {"type": "string", "minLength": 1},
+          "source_url": {"type": "string", "minLength": 1},
+          "stable_locator": {"type": "string", "minLength": 1},
+          "version": {"type": "string", "minLength": 1},
+          "verified_at": {"type": "string", "format": "date-time"},
+          "official": {"type": "boolean"}
+        },
+        "anyOf": [{"required": ["source_url"]}, {"required": ["stable_locator"]}],
+        "additionalProperties": true
+      }
+    },
+    "coverage": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["source_id", "section", "applicable", "status", "concept_refs", "reason_code", "reason"],
+        "properties": {
+          "source_id": {"type": "string", "minLength": 1},
+          "section": {"type": "string", "minLength": 1},
+          "applicable": {"type": "boolean"},
+          "status": {"enum": ["mapped", "excluded_with_reason", "unmapped", "conflicting", "needs_verification"]},
+          "concept_refs": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "reason_code": {"enum": ["", "out_of_scope", "covered_by_parent", "handed_off", "version_not_applicable", "missing_to_fill"]},
+          "reason": {"type": "string"}
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}
+

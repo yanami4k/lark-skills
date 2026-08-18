@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lark Learning Materials Builder & Auditor"
+  short_description: "有界创建、审计或原位改进 Lark 教材，并消费项目观测证据"
+  default_prompt: "使用 $lark-build-and-audit-learning-materials 建设或审计飞书学习资料；若已有 lark-observe-project 工件，复用其证据并由本 Skill 唯一负责写入。"

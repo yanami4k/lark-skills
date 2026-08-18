@@ -1,0 +1,10 @@
+<root>
+  <h1 block_id="h-main">任务状态生命周期</h1>
+  <p block_id="keep">核心状态由 API 持有。</p>
+  <p block_id="delete-me">这段旧说明将按计划删除。</p>
+  <h1 block_id="h-extra">附加说明</h1>
+  <p block_id="move-me">重试属于失败恢复。</p>
+  <h1 block_id="h-sources">官方资料</h1>
+  <p block_id="source-link"><a href="https://example.com/spec">Official specification</a></p>
+</root>
+

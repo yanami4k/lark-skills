@@ -1,0 +1,9 @@
+<root>
+  <h1 block_id="h-main">任务状态生命周期</h1>
+  <p block_id="p-anchor">创建后状态由 API 写为 queued。这个边界说明 API 是权威写入者，Worker 只能按规则推进状态；工程恢复必须保留失败原因。</p>
+  <whiteboard block_id="visual-task"><p>draft → queued → complete；queued → failed → queued</p></whiteboard>
+  <p block_id="p-walk">首先从 draft 创建任务；随后 API 把状态推进到 queued；Worker 完成工作后写为 complete。若进入 failed，恢复步骤先核对幂等键，再重新排队，最后确认权威状态收敛。图中的箭头只表示合法转换，不表示每次执行都成功。</p>
+  <h1 block_id="h-sources">官方资料</h1>
+  <ul block_id="source-links"><li><a href="https://example.com/spec#task-status">Task status specification</a></li></ul>
+</root>
+

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lark Project Evidence Observer"
+  short_description: "观测项目核心链路与证据，并交接为 Lark 报告或教材"
+  default_prompt: "使用 $lark-observe-project 只读观测当前项目；若需要教材化，则生成可校验交接工件并交给学习资料 Skill 唯一写入飞书。"

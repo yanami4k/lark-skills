@@ -1,0 +1,7 @@
+{
+  "consumer_skill": "lark-build-and-audit-learning-materials",
+  "legacy_consumer_skill_aliases": ["lark-expand-learning-materials"],
+  "accepted_schema_versions": ["observe.handoff/1.x"],
+  "normative_schema": "../lark-observe-project/references/schemas/observation-artifacts-v1.schema.json",
+  "incompatible_major_action": "stop_with_incompatible_schema_version"
+}
