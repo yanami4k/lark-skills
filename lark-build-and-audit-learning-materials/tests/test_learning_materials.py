@@ -5,6 +5,7 @@ import importlib.util
 import json
 import subprocess
 import sys
+sys.dont_write_bytecode = True
 import tempfile
 import unittest
 from pathlib import Path
@@ -80,6 +81,11 @@ def audit_text(
             duplicate_threshold=0.92,
             max_section_chars=4500,
             max_section_blocks=35,
+            max_sentence_chars=90,
+            max_table_cell_chars=80,
+            max_table_cell_sentences=2,
+            max_table_text_ratio=0.35,
+            min_tables_for_density=3,
             json_output=True,
         )
         return AUDIT.audit(args)
@@ -195,6 +201,51 @@ class LearningMaterialTests(unittest.TestCase):
         warning = next(entry for entry in result["warnings"] if entry["code"] == "duplicate_text")
         self.assertEqual("inter_concept", warning["matches"][0]["scope"])
         self.assertEqual(1.0, warning["matches"][0]["similarity"])
+
+    def test_readability_heuristics_warn_without_failing_the_document(self) -> None:
+        long_sentence = "这个句子同时解释业务目标、状态所有权、失败恢复、权限边界、观测证据和上线策略，并且继续叠加多个条件与转折，让读者必须在一句话里保持过多上下文才能理解完整含义，同时还要记住版本差异、人工审批、回滚条件以及每一种异常路径怎样影响最终结果。"
+        dense_cell = "先判断输入是否合法。随后读取权威状态。接着执行有副作用的动作。最后写回结果并完成对账。"
+        tables = "".join(
+            f"<table><tr><th>项目</th><th>说明</th></tr><tr><td>{index}</td><td>{dense_cell}</td></tr></table>"
+            for index in range(3)
+        )
+        xml = f"<root><h1>正文</h1><p>{long_sentence}</p>{tables}<h1>官方资料</h1><p><a href=\"https://example.com\">source</a></p></root>"
+        result = audit_text(xml, role="root")
+        warning_codes = {entry["code"] for entry in result["warnings"]}
+        self.assertTrue({"long_sentence_readability", "dense_table_cells", "table_heavy_document", "consecutive_tables"}.issubset(warning_codes))
+        self.assertTrue(result["passed"])
+        self.assertGreater(result["metrics"]["readability"]["table_text_ratio"], 0.35)
+
+    def test_compact_prose_and_small_comparison_table_do_not_trigger_density_warnings(self) -> None:
+        xml = """<root>
+  <h1>正文</h1>
+  <p>先确认业务目标。随后解释状态边界。最后说明失败恢复。</p>
+  <table><tr><th>方案</th><th>特点</th></tr><tr><td>A</td><td>固定步骤</td></tr><tr><td>B</td><td>动态决策</td></tr></table>
+  <p>这张表只比较重复字段。机制细节由正文继续解释。</p>
+  <h1>官方资料</h1>
+  <p><a href="https://example.com">source</a></p>
+</root>"""
+        result = audit_text(xml, role="root")
+        warning_codes = {entry["code"] for entry in result["warnings"]}
+        self.assertTrue({"long_sentence_readability", "dense_table_cells", "table_heavy_document", "consecutive_tables"}.isdisjoint(warning_codes))
+
+    def test_readability_cli_rejects_unsafe_thresholds(self) -> None:
+        run = subprocess.run(
+            [sys.executable, str(SCRIPTS / "audit_docxxml.py"), str(FIXTURES / "core-valid.xml"), "--max-sentence-chars", "0", "--json"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+        self.assertEqual(2, run.returncode)
+        self.assertIn("positive integer", run.stderr)
+        run = subprocess.run(
+            [sys.executable, str(SCRIPTS / "audit_docxxml.py"), str(FIXTURES / "core-valid.xml"), "--max-table-text-ratio", "1.5", "--json"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+        self.assertEqual(2, run.returncode)
+        self.assertIn("between 0 and 1", run.stderr)
 
     def test_before_detects_unexpected_loss_duplicate_and_wrong_move(self) -> None:
         before = (FIXTURES / "diff-before.xml").read_text(encoding="utf-8")

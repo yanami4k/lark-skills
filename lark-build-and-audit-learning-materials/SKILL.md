@@ -33,6 +33,7 @@ description: 一次性创建、审计、原位修改、重组或增量扩写飞�
 - 权重 4–5、流程、状态或多组件关系必须有相邻的有效可视化和图后逐阶段走读。
 - 共享图必须声明 covered_concepts、sharing_reason、walkthrough_locations；共享不豁免每个概念的独立解释。
 - 根页、索引页、核心正文使用不同 audit_profile；不得把核心正文标成 root/index 规避硬约束。
+- 写作与可读性以 references/quality-standard.md 为规范事实源；不得通过删减认知责任换取表面简洁。
 - 更新时保留块 ID、白板、表格、代码块和官方链接；计划删除、移动、拆分、合并或重建必须进入 change manifest。
 - 结构脚本通过不代表语义完备；必须保留内部语义复审结论和未核验项。
 
@@ -49,6 +50,8 @@ description: 一次性创建、审计、原位修改、重组或增量扩写飞�
 3. 更新/扩写增加 --before before.xml；有计划移动或删除时再加 --change-manifest change-manifest.json。
 4. 修复 errors；逐条处置 warnings；保留 info 和 internal_semantic_review_required。
 5. 旧的 concept plan v2 和既有 audit 命令保持兼容，但新建/重建使用 concept.inventory/3.x。
+
+可读性阈值只产生复审预警，不单独决定通过或失败；具体处置遵循 references/quality-standard.md 的可读性规则。
 
 ## 写入与验收边界
 
